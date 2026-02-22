@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadow Fight: Ultimate Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        :root {
+            --primary: #ff4d4d;
+            --secondary: #4de6ff;
+            --gold: #ffd700;
+            --purple: #a855f7;
+            --green: #22c55e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a0a 100%);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #sidebar {
+            width: 320px;
+            background: linear-gradient(180deg, #0a0a0a 0%, #1a1a1a 100%);
+            border-right: 2px solid rgba(255, 77, 77, 0.3);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            z-index: 100;
+            box-shadow: 10px 0 50px rgba(0, 0, 0, 0.8);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 3px;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 77, 77, 0.5)); }
+            50% { filter: drop-shadow(0 0 25px rgba(255, 77, 77, 0.8)); }
+        }
+
+        .side-btn {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            border: 2px solid rgba(255, 77, 77, 0.3);
+            color: #fff;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .side-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            transform: translateX(8px);
+            box-shadow: 0 0 30px rgba(255, 77, 77, 0.4);
+        }
+
+        .side-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .stats-panel {
+            margin-top: auto;
+            background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .coin-display {
+            color: var(--gold);
+            font-size: 1.8rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #game-wrapper {
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 100%);
+        }
+
+        .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .hidden { display: none !important; }
+
+        #hud {
+            position: absolute;
+            top: 20px;
+            width: 95%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .fighter-hud {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 77, 77, 0.3);
+            min-width: 350px;
+        }
+
+        .hp-bar {
+            width: 100%;
+            height: 25px;
+            background: #1a1a1a;
+            border: 2px solid #fff;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff1744, #ff4d4d);
+            transition: width 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 77, 77, 0.8);
+        }
+
+        .hp-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: 900;
+            font-size: 0.9rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .energy-bar {
+            height: 8px;
+            background: linear-gradient(90deg, var(--secondary), var(--purple));
+            margin-top: 8px;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 15px rgba(77, 230, 255, 0.6);
+        }
+
+        .act-tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .act-tab {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            cursor: pointer;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 700;
+        }
+
+        .act-tab:hover {
+            border-color: rgba(255, 77, 77, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .act-tab.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), #d40000);
+            box-shadow: 0 0 30px rgba(255, 77, 77, 0.5);
+        }
+
+        .map-wrapper {
+            position: relative;
+            width: 90%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 40px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .map-node {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+            border: 3px solid #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: not-allowed;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            font-size: 2rem;
+        }
+
+        .map-node.unlocked {
+            border-color: var(--primary);
+            box-shadow: 0 0 25px rgba(255, 77, 77, 0.4);
+            cursor: pointer;
+        }
+
+        .map-node.unlocked:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 0 40px rgba(255, 77, 77, 0.7);
+        }
+
+        .map-node.current {
+            background: linear-gradient(135deg, var(--primary), #d40000);
+            transform: scale(1.15);
+            box-shadow: 0 0 40px var(--primary);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 40px var(--primary); }
+            50% { box-shadow: 0 0 60px var(--primary); }
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            width: 90%;
+            max-width: 1000px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .item-card {
+            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+            padding: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .item-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(255, 77, 77, 0.3);
+        }
+
+        .item-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            font-size: 0.85rem;
+        }
+
+        .stat-badge {
+            background: rgba(255, 77, 77, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+            border: 1px solid var(--primary);
+        }
+
+        .title-screen h1 {
+            font-size: 6rem;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleGlow 3s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 77, 77, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(77, 230, 255, 0.8)); }
+        }
+
+        .controls-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid rgba(255, 77, 77, 0.3);
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .key-hint {
+            display: inline-block;
+            background: #2a2a2a;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #444;
+            margin: 0 3px;
+            font-weight: 700;
+        }
+
+        .victory-banner {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--gold), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: victoryAnim 1s ease;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes victoryAnim {
+            0% { transform: translate(-50%, -50%) scale(0) rotate(-180deg); }
+            50% { transform: translate(-50%, -50%) scale(1.2) rotate(10deg); }
+            100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+        }
+
+        .damage-number {
+            position: absolute;
+            font-size: 2rem;
+            font-weight: 900;
+            pointer-events: none;
+            animation: damageFloat 1s ease-out forwards;
+            z-index: 100;
+        }
+
+        @keyframes damageFloat {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-100px); }
+        }
+
+        canvas {
+            border-radius: 15px;
+            box-shadow: 0 0 100px rgba(255, 77, 77, 0.3);
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        #tutorial-overlay {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, rgba(26, 26, 26, 0.95), rgba(42, 42, 42, 0.95));
+            backdrop-filter: blur(15px);
+            padding: 25px 40px;
+            border-radius: 15px;
+            border: 3px solid var(--secondary);
+            box-shadow: 0 10px 60px rgba(77, 230, 255, 0.5);
+            max-width: 700px;
+            text-align: center;
+            z-index: 100;
+        }
+
+        #tutorial-text {
+            font-size: 1.5rem;
+            color: #fff;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        #tutorial-progress {
+            font-size: 1rem;
+            color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+<div id="sidebar">
+    <div class="logo">
+        <h1>⚔️ SHADOW</h1>
+        <p style="letter-spacing: 3px; color: var(--secondary); font-size: 0.8rem;">ULTIMATE</p>
+    </div>
+
+    <button class="side-btn" onclick="showScreen('menu-map')">📜 CAMPAIGN</button>
+    <button class="side-btn" onclick="showScreen('menu-tutorial')">🥋 TRAINING</button>
+    <button class="side-btn" onclick="showScreen('menu-shop')">⚔️ ARSENAL</button>
+    <button class="side-btn" onclick="showScreen('menu-skills')">🌟 SKILLS</button>
+    <button class="side-btn" onclick="showScreen('menu-quests')">📜 QUESTS</button>
+    <button class="side-btn" onclick="showScreen('menu-achievements')">🏆 ACHIEVEMENTS</button>
+    <button class="side-btn" onclick="showScreen('menu-challenges')">📋 DAILY</button>
+
+    <div class="stats-panel">
+        <div class="coin-display">
+            <span>💰</span>
+            <span id="coin-txt">500</span>
+        </div>
+        <div class="stat-row">
+            <span style="color: #999;">EQUIPPED:</span>
+            <span id="weap-txt" style="color: var(--primary); font-weight: 900;">Fists</span>
+        </div>
+        <div class="stat-row">
+            <span style="color: #999;">SKILL POINTS:</span>
+            <span id="skill-points" style="color: var(--purple); font-weight: 900;">0</span>
+        </div>
+        <div class="stat-row">
+            <span style="color: #999;">REPUTATION:</span>
+            <span id="reputation-txt" style="color: var(--gold); font-weight: 900;">Novice</span>
+        </div>
+        <div class="stat-row">
+            <span style="color: #999;">STAGES CLEARED:</span>
+            <span id="stages-cleared" style="color: var(--gold); font-weight: 900;">0</span>
+        </div>
+    </div>
+</div>
+
+<div id="game-wrapper">
+    <div id="hud" class="hidden">
+        <div class="fighter-hud">
+            <div style="margin-bottom: 8px; font-weight: 700;">SHADOW WARRIOR</div>
+            <div class="hp-bar">
+                <div id="p-hp" class="hp-fill" style="width: 100%;"></div>
+                <div class="hp-text"><span id="p-hp-text">100</span> / 100</div>
+            </div>
+            <div id="p-nrg" class="energy-bar" style="width: 0%;"></div>
+            <div style="margin-top: 10px; display: flex; justify-content: space-between; font-size: 0.85rem;">
+                <span style="color: var(--gold);">WINS: <span id="p-rounds">0</span></span>
+                <span style="color: var(--secondary);">COMBO: <span id="p-combo">0</span>x</span>
+            </div>
+        </div>
+        <div class="fighter-hud" style="text-align: right;">
+            <div style="margin-bottom: 8px; font-weight: 700;" id="enemy-name">ENEMY</div>
+            <div class="hp-bar">
+                <div id="e-hp" class="hp-fill" style="width: 100%;"></div>
+                <div class="hp-text"><span id="e-hp-text">100</span> / <span id="e-hp-max">100</span></div>
+            </div>
+            <div style="margin-top: 10px; color: var(--gold); font-size: 0.85rem;">
+                WINS: <span id="e-rounds">0</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="menu-main" class="overlay">
+        <div class="title-screen">
+            <h1>SHADOW FIGHT</h1>
+            <p style="letter-spacing: 5px; color: var(--primary); font-size: 1.2rem;">ULTIMATE EDITION</p>
+            <button class="side-btn" style="width: 300px; margin-top: 60px; font-size: 1.2rem;" onclick="showScreen('menu-map')">
+                ⚔️ START JOURNEY
+            </button>
+        </div>
+        <div class="controls-hint">
+            <div><span class="key-hint">A</span> <span class="key-hint">D</span> Move | <span class="key-hint">W</span> Jump</div>
+            <div style="margin-top: 8px;">
+                <span class="key-hint">J</span> Attack | <span class="key-hint">K</span> Heavy | <span class="key-hint">L</span> Projectile | <span class="key-hint">I</span> Ultimate
+            </div>
+        </div>
+    </div>
+
+    <div id="menu-map" class="overlay hidden">
+        <div class="act-tabs">
+            <div class="act-tab active" id="tab0" onclick="changeAct(0)">ACT I</div>
+            <div class="act-tab" id="tab1" onclick="changeAct(1)">ACT II</div>
+            <div class="act-tab" id="tab2" onclick="changeAct(2)">ACT III</div>
+            <div class="act-tab" id="tab3" onclick="changeAct(3)">ACT IV</div>
+            <div class="act-tab" id="tab4" onclick="changeAct(4)">ACT V</div>
+        </div>
+        <h2 id="act-title" style="margin-bottom: 30px; font-size: 2rem; letter-spacing: 3px;">THE DOJO</h2>
+        <div class="map-wrapper" id="map-nodes"></div>
+        <button class="side-btn" style="margin-top: 30px; width: 250px;" onclick="showScreen('menu-main')">← BACK</button>
+    </div>
+
+    <div id="menu-tutorial" class="overlay hidden">
+        <h1 style="font-size: 3rem; color: var(--secondary); margin-bottom: 20px;">🥋 BEGINNER DOJO</h1>
+        <p style="color: #aaa; font-size: 1.1rem; margin-bottom: 40px; max-width: 600px;">
+            Learn the fundamentals of combat through hands-on training.<br>
+            Master movement, attacks, and special abilities!
+        </p>
+        <button class="side-btn" style="width: 300px; margin-bottom: 15px; font-size: 1.1rem;" onclick="startTutorialFight()">
+            ▶ START TRAINING
+        </button>
+        <button class="side-btn" style="width: 300px;" onclick="showScreen('menu-main')">
+            ← BACK TO MENU
+        </button>
+    </div>
+
+    <div id="menu-shop" class="overlay hidden">
+        <h2 style="margin-bottom: 30px; font-size: 2.5rem; letter-spacing: 3px;">LEGENDARY ARSENAL</h2>
+        <div class="shop-grid" id="shop-items"></div>
+        <button class="side-btn" style="margin-top: 20px; width: 250px;" onclick="showScreen('menu-map')">← BACK</button>
+    </div>
+
+    <div id="menu-skills" class="overlay hidden">
+        <h2 style="margin-bottom: 20px; font-size: 2.5rem; letter-spacing: 3px;">🌟 SKILL TREE</h2>
+        <p style="color: var(--gold); margin-bottom: 30px;">Available Points: <span id="skill-points-display">0</span></p>
+        <div class="shop-grid" id="skill-items" style="max-height: 450px;"></div>
+        <button class="side-btn" style="margin-top: 20px; width: 250px;" onclick="showScreen('menu-main')">← BACK</button>
+    </div>
+
+    <div id="menu-achievements" class="overlay hidden">
+        <h2 style="margin-bottom: 20px; font-size: 2.5rem; letter-spacing: 3px;">🏆 ACHIEVEMENTS</h2>
+        <div style="width: 90%; max-width: 800px; max-height: 500px; overflow-y: auto;" id="achievement-list"></div>
+        <button class="side-btn" style="margin-top: 20px; width: 250px;" onclick="showScreen('menu-main')">← BACK</button>
+    </div>
+
+    <div id="menu-quests" class="overlay hidden">
+        <h2 style="margin-bottom: 20px; font-size: 2.5rem; letter-spacing: 3px;">📜 ACTIVE QUESTS</h2>
+        <p style="color: #aaa; margin-bottom: 30px;">Complete quests for massive rewards!</p>
+        <div style="width: 90%; max-width: 800px; max-height: 500px; overflow-y: auto;" id="quest-list"></div>
+        <button class="side-btn" style="margin-top: 20px; width: 250px;" onclick="showScreen('menu-main')">← BACK</button>
+    </div>
+
+    <div id="menu-challenges" class="overlay hidden">
+        <h2 style="margin-bottom: 20px; font-size: 2.5rem; letter-spacing: 3px;">📋 DAILY CHALLENGES</h2>
+        <p style="color: #aaa; margin-bottom: 30px;">Complete challenges for extra rewards!</p>
+        <div style="width: 90%; max-width: 700px;" id="challenge-list"></div>
+        <button class="side-btn" style="margin-top: 30px; width: 250px;" onclick="showScreen('menu-main')">← BACK</button>
+    </div>
+
+    <canvas id="gameCanvas" width="1200" height="600"></canvas>
+    
+    <div id="tutorial-overlay" class="hidden">
+        <div id="tutorial-text"></div>
+        <div id="tutorial-progress"></div>
+    </div>
+</div>
+
+<div id="damage-container" style="position: fixed; inset: 0; pointer-events: none; z-index: 1000;"></div>
+
+<script>
+    // Make showScreen available globally immediately
+    window.showScreen = function(screenId) {
+        // Hide all overlay menus
+        const screens = document.querySelectorAll('.overlay');
+        screens.forEach(screen => {
+            screen.classList.add('hidden');
+        });
+
+        // Show selected screen (if not 'none')
+        if (screenId !== 'none') {
+            const target = document.getElementById(screenId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+        }
+
+        // Control HUD visibility
+        const hud = document.getElementById('hud');
+        if (hud) {
+            if (screenId === 'none') {
+                hud.classList.remove('hidden');
+            } else {
+                hud.classList.add('hidden');
+            }
+        }
+
+        if (typeof isGaming !== 'undefined') {
+            isGaming = (screenId === 'none');
+        }
+        
+        // Call render functions if they exist
+        if (typeof renderMap !== 'undefined' && screenId === 'menu-map') renderMap();
+        if (typeof renderShop !== 'undefined' && screenId === 'menu-shop') renderShop();
+        if (typeof renderChallenges !== 'undefined' && screenId === 'menu-challenges') renderChallenges();
+        if (typeof renderSkills !== 'undefined' && screenId === 'menu-skills') renderSkills();
+        if (typeof renderAchievements !== 'undefined' && screenId === 'menu-achievements') renderAchievements();
+        if (typeof renderQuests !== 'undefined' && screenId === 'menu-quests') renderQuests();
+        
+        if (typeof updateUI !== 'undefined') updateUI();
+    };
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // ========== GAME STATE ==========
+    let coins = 500;
+    let currentAct = 0;
+    let unlockedStage = 0;
+    let activeStageData = null;
+    let pRounds = 0, eRounds = 0;
+    let isGaming = false;
+    let totalDamageDealt = 0;
+    let stagesCleared = 0;
+
+    // Tutorial system
+    let tutorialMode = false;
+    let tutorialStep = 0;
+    let tutorialHits = 0;
+    let tutorialProjectiles = 0;
+
+    // ========== INNOVATIVE FEATURES ==========
+    
+    // 1. SKILL TREE SYSTEM
+    let skillPoints = 0;
+    let skills = {
+        damageBoost: 0,      // Max 5 levels (+10% dmg per level)
+        energyRegen: 0,      // Max 5 levels (+20% regen per level)
+        criticalHit: 0,      // Max 3 levels (+15% crit chance per level)
+        lifesteal: 0,        // Max 3 levels (+5% lifesteal per level)
+        counterAttack: 0,    // Max 3 levels (+10% counter chance per level)
+        multiStrike: 0,      // Max 2 levels (hit 2x/3x times)
+        timeSlowMo: 0,       // Max 1 level (slow time on perfect dodge)
+        berserkMode: 0       // Max 1 level (dmg boost at low HP)
+    };
+
+    // 2. ACHIEVEMENT SYSTEM
+    let achievements = [
+        { id: 'first_blood', name: 'First Blood', desc: 'Win your first battle', unlocked: false, reward: 100 },
+        { id: 'combo_master', name: 'Combo Master', desc: 'Land a 10-hit combo', unlocked: false, reward: 250 },
+        { id: 'perfect_round', name: 'Perfect Round', desc: 'Win without taking damage', unlocked: false, reward: 500 },
+        { id: 'weapon_collector', name: 'Weapon Collector', desc: 'Own 5 weapons', unlocked: false, reward: 300 },
+        { id: 'titan_slayer', name: 'Titan Slayer', desc: 'Defeat Act III boss', unlocked: false, reward: 1000 },
+        { id: 'speedrunner', name: 'Speedrunner', desc: 'Win in under 30 seconds', unlocked: false, reward: 750 },
+        { id: 'ultimate_spammer', name: 'Ultimate Master', desc: 'Use 5 ultimates in one fight', unlocked: false, reward: 400 },
+        { id: 'untouchable', name: 'Untouchable', desc: 'Complete 5 stages without defeat', unlocked: false, reward: 1500 }
+    ];
+    let consecutiveWins = 0;
+    let ultimateCount = 0;
+    let fightStartTime = 0;
+
+    // 3. DAILY CHALLENGES (Reset daily with fresh goals)
+    let dailyChallenges = [
+        { desc: 'Win 2 battles today', progress: 0, goal: 2, reward: 400, completed: false },
+        { desc: 'Deal 3000 damage today', progress: 0, goal: 3000, reward: 300, completed: false },
+        { desc: 'Land 15 heavy attacks today', progress: 0, goal: 15, reward: 350, completed: false }
+    ];
+
+    // NEW: QUEST SYSTEM
+    let quests = [
+        { id: 'quest_1', name: 'Novice Warrior', desc: 'Clear Act I', progress: 0, goal: 5, reward: 800, completed: false, type: 'stages', active: true },
+        { id: 'quest_2', name: 'Weapon Master', desc: 'Collect 3 weapons', progress: 0, goal: 3, reward: 600, completed: false, type: 'weapons', active: true },
+        { id: 'quest_3', name: 'Damage Dealer', desc: 'Deal 10,000 total damage', progress: 0, goal: 10000, reward: 1000, completed: false, type: 'damage', active: true },
+        { id: 'quest_4', name: 'Combat Veteran', desc: 'Win 10 battles', progress: 0, goal: 10, reward: 1200, completed: false, type: 'wins', active: true },
+        { id: 'quest_5', name: 'Skill Seeker', desc: 'Upgrade 5 skills', progress: 0, goal: 5, reward: 1500, completed: false, type: 'skills', active: true }
+    ];
+
+    // 4. POWER-UP SYSTEM (drops during combat)
+    let powerUps = [];
+    class PowerUp {
+        constructor(x, y, type) {
+            this.x = x;
+            this.y = y;
+            this.type = type; // 'health', 'energy', 'damage', 'speed', 'shield'
+            this.vy = 2;
+            this.collected = false;
+            this.lifetime = 600; // 10 seconds
+        }
+        
+        update() {
+            if (this.y < 420) this.y += this.vy;
+            this.lifetime--;
+            
+            // Check collection
+            if (Math.abs(this.x - p.x) < 30 && Math.abs(this.y - p.y) < 30) {
+                this.collected = true;
+                applyPowerUp(this.type);
+            }
+        }
+        
+        draw() {
+            ctx.save();
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = this.getColor();
+            ctx.fillStyle = this.getColor();
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, 15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#000';
+            ctx.font = 'bold 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(this.getIcon(), this.x, this.y + 6);
+            ctx.restore();
+        }
+        
+        getColor() {
+            const colors = { health: '#22c55e', energy: '#4de6ff', damage: '#ff4d4d', speed: '#ffd700', shield: '#a855f7' };
+            return colors[this.type] || '#fff';
+        }
+        
+        getIcon() {
+            const icons = { health: '❤', energy: '⚡', damage: '⚔', speed: '➤', shield: '🛡' };
+            return icons[this.type] || '?';
+        }
+    }
+
+    let activePowerUps = { damage: 0, speed: 0, shield: 0 }; // Duration frames
+
+    // 5. FINISHING MOVES
+    let finisherActive = false;
+    let finisherType = null;
+
+    // 6. WEATHER EFFECTS
+    let weatherType = 'clear'; // 'clear', 'rain', 'snow', 'storm'
+    let weatherParticles = [];
+
+    // 7. ARENA HAZARDS
+    let hazards = [];
+    class Hazard {
+        constructor(x, y, type) {
+            this.x = x;
+            this.y = y;
+            this.type = type; // 'spike', 'fire', 'lightning'
+            this.active = true;
+            this.cooldown = 0;
+        }
+        
+        update() {
+            if (this.cooldown > 0) this.cooldown--;
+            
+            if (this.active && this.cooldown === 0) {
+                // Check hit
+                if (Math.abs(this.x - p.x) < 40 && Math.abs(this.y - p.y) < 40) {
+                    dealDamage(p, 15, p.x, p.y);
+                    this.cooldown = 120;
+                }
+                if (Math.abs(this.x - e.x) < 40 && Math.abs(this.y - e.y) < 40) {
+                    dealDamage(e, 15, e.x, e.y);
+                    this.cooldown = 120;
+                }
+            }
+        }
+        
+        draw() {
+            const colors = { spike: '#666', fire: '#ff4500', lightning: '#4de6ff' };
+            ctx.fillStyle = colors[this.type];
+            ctx.fillRect(this.x - 20, this.y, 40, 20);
+        }
+    }
+
+    // 8. REPUTATION SYSTEM
+    let reputation = 0; // Unlocks special items
+    let reputationLevel = 'Novice'; // Novice -> Warrior -> Champion -> Legend -> Immortal
+
+    // 9. BOSS PHASE SYSTEM
+    let bossPhase = 1;
+    let phaseTransition = false;
+
+    // 10. REPLAY SYSTEM
+    let recordingInputs = false;
+    let recordedInputs = [];
+    let replayMode = false;
+
+    // ========== WEAPONS DATA ==========
+    const weapons = {
+        'Fists': { dmg: 15, range: 60, speed: 1.2, price: 0, color: '#666', heavy: 25 },
+        'Brass Knuckles': { dmg: 25, range: 65, speed: 1.3, price: 200, color: '#c0c0c0', heavy: 40 },
+        'Katana': { dmg: 45, range: 110, speed: 1.0, price: 600, color: '#e0e0e0', heavy: 70 },
+        'War Hammers': { dmg: 70, range: 90, speed: 0.8, price: 1200, color: '#8b4513', heavy: 120 },
+        'Nunchaku': { dmg: 55, range: 100, speed: 1.5, price: 1500, color: '#ffd700', heavy: 85 },
+        'Shadow Blade': { dmg: 85, range: 140, speed: 1.1, price: 2500, color: '#9333ea', heavy: 140 },
+        'Dragon Scythe': { dmg: 110, range: 170, speed: 0.9, price: 4500, color: '#dc2626', heavy: 200 },
+        'Titan Gauntlet': { dmg: 140, range: 80, speed: 0.7, price: 7000, color: '#0891b2', heavy: 250 },
+        'Soul Reaper': { dmg: 170, range: 160, speed: 1.0, price: 10000, color: '#a855f7', heavy: 300 },
+        'Void Claws': { dmg: 200, range: 120, speed: 1.4, price: 15000, color: '#ec4899', heavy: 350 },
+        'Celestial Spear': { dmg: 240, range: 200, speed: 0.85, price: 22000, color: '#14b8a6', heavy: 420 },
+        'Inferno Chains': { dmg: 280, range: 150, speed: 1.2, price: 32000, color: '#f97316', heavy: 500 },
+        'Eclipse Blade': { dmg: 350, range: 180, speed: 1.1, price: 50000, color: '#8b5cf6', heavy: 650 }
+    };
+
+    let inventory = ['Fists'];
+    let equipped = 'Fists';
+
+    // ========== CAMPAIGN DATA ==========
+    const acts = [
+        { 
+            name: "ACT I: THE DOJO", 
+            stages: [
+                { name: "Novice", hp: 120, reward: 250, weapon: "Fists", ai: 0.65 },
+                { name: "Disciple", hp: 180, reward: 350, weapon: "Brass Knuckles", ai: 0.7 },
+                { name: "Shinobi", hp: 250, reward: 500, weapon: "Katana", ai: 0.8 },
+                { name: "Sensei", hp: 320, reward: 700, weapon: "Katana", ai: 0.85 },
+                { name: "Master Crane", hp: 450, reward: 1000, weapon: "Nunchaku", ai: 0.9 }
+            ]
+        },
+        { 
+            name: "ACT II: NIGHT CITY", 
+            stages: [
+                { name: "Street Thug", hp: 550, reward: 1200, weapon: "Brass Knuckles", ai: 0.9 },
+                { name: "Gang Leader", hp: 700, reward: 1600, weapon: "War Hammers", ai: 0.95 },
+                { name: "Enforcer", hp: 900, reward: 2200, weapon: "War Hammers", ai: 1.0 },
+                { name: "Cyber Assassin", hp: 1200, reward: 3000, weapon: "Nunchaku", ai: 1.05 },
+                { name: "Dark Shogun", hp: 1600, reward: 4500, weapon: "Shadow Blade", ai: 1.1 }
+            ]
+        },
+        { 
+            name: "ACT III: TITAN'S REALM", 
+            stages: [
+                { name: "Guardian", hp: 2000, reward: 6000, weapon: "Shadow Blade", ai: 1.1 },
+                { name: "Gatekeeper", hp: 2600, reward: 8000, weapon: "Dragon Scythe", ai: 1.15 },
+                { name: "War Beast", hp: 3400, reward: 11000, weapon: "Titan Gauntlet", ai: 1.2 },
+                { name: "Eternal Guard", hp: 4500, reward: 15000, weapon: "Dragon Scythe", ai: 1.25 },
+                { name: "TITAN LORD", hp: 6000, reward: 22000, weapon: "Titan Gauntlet", ai: 1.3 }
+            ]
+        },
+        { 
+            name: "ACT IV: SHADOW REALM", 
+            stages: [
+                { name: "Shadow Walker", hp: 7500, reward: 28000, weapon: "Soul Reaper", ai: 1.3 },
+                { name: "Phantom King", hp: 9500, reward: 36000, weapon: "Void Claws", ai: 1.35 },
+                { name: "Dark Sorcerer", hp: 12000, reward: 45000, weapon: "Soul Reaper", ai: 1.4 },
+                { name: "Void Beast", hp: 15000, reward: 60000, weapon: "Void Claws", ai: 1.45 },
+                { name: "SHADOW EMPEROR", hp: 20000, reward: 85000, weapon: "Celestial Spear", ai: 1.5 }
+            ]
+        },
+        { 
+            name: "ACT V: CELESTIAL THRONE", 
+            stages: [
+                { name: "Heaven's Guard", hp: 25000, reward: 110000, weapon: "Celestial Spear", ai: 1.5 },
+                { name: "Divine Warrior", hp: 32000, reward: 145000, weapon: "Inferno Chains", ai: 1.55 },
+                { name: "Archangel", hp: 42000, reward: 190000, weapon: "Celestial Spear", ai: 1.6 },
+                { name: "Dragon God", hp: 55000, reward: 250000, weapon: "Inferno Chains", ai: 1.65 },
+                { name: "ETERNAL ONE", hp: 80000, reward: 500000, weapon: "Eclipse Blade", ai: 1.7 }
+            ]
+        }
+    ];
+
+    // ========== PARTICLE SYSTEM ==========
+    class Particle {
+        constructor(x, y, color) {
+            this.x = x;
+            this.y = y;
+            this.vx = (Math.random() - 0.5) * 8;
+            this.vy = (Math.random() - 0.5) * 8 - 2;
+            this.size = Math.random() * 4 + 2;
+            this.color = color;
+            this.life = 1;
+            this.decay = Math.random() * 0.02 + 0.01;
+        }
+
+        update() {
+            this.x += this.vx;
+            this.y += this.vy;
+            this.vy += 0.3;
+            this.life -= this.decay;
+            this.size *= 0.97;
+        }
+
+        draw() {
+            ctx.globalAlpha = this.life;
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    let particles = [];
+
+    // ========== FIGHTER CLASS ==========
+    class Fighter {
+        constructor(x, isPlayer) {
+            this.x = x;
+            this.y = 440;
+            this.isPlayer = isPlayer;
+            this.maxHp = 100;
+            this.hp = 100;
+            this.energy = 0;
+            this.vx = 0;
+            this.vy = 0;
+            this.dir = isPlayer ? 1 : -1;
+            this.isAttacking = false;
+            this.attackType = 'normal';
+            this.attackFrame = 0;
+            this.magic = false;
+            this.stunned = false;
+            this.combo = 0;
+            this.lastHitTime = 0;
+            this.blocking = false;
+        }
+
+        draw() {
+            // Shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.beginPath();
+            ctx.ellipse(this.x + 25, this.y + 120, 30, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.save();
+            ctx.translate(this.x + 25, this.y + 60);
+            if (this.dir === -1) ctx.scale(-1, 1);
+
+            // Boss aura effect
+            const isBoss = !this.isPlayer && activeStageData && (
+                activeStageData.name.includes('LORD') || 
+                activeStageData.name.includes('EMPEROR') || 
+                activeStageData.name.includes('ETERNAL ONE')
+            );
+            
+            if (isBoss) {
+                ctx.shadowColor = weapons[activeStageData.weapon].color;
+                ctx.shadowBlur = 40;
+                
+                const time = Date.now() / 1000;
+                for (let i = 0; i < 3; i++) {
+                    ctx.strokeStyle = weapons[activeStageData.weapon].color;
+                    ctx.globalAlpha = 0.3 - i * 0.1;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 90 + i * 20 + Math.sin(time + i) * 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            if (this.magic) {
+                ctx.shadowColor = '#4de6ff';
+                ctx.shadowBlur = 30;
+            }
+
+            const bodyColor = this.isPlayer ? '#000' : '#1a1a1a';
+            ctx.fillStyle = bodyColor;
+            ctx.strokeStyle = bodyColor;
+            ctx.lineWidth = 12;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Head
+            ctx.beginPath();
+            ctx.arc(0, -50, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Body
+            ctx.beginPath();
+            ctx.moveTo(0, -35);
+            ctx.lineTo(0, 25);
+            ctx.stroke();
+
+            // Arms
+            let armAngle = this.isAttacking ? -1.8 + (this.attackFrame * 0.2) : 0.5;
+            if (this.attackType === 'heavy') {
+                armAngle = this.isAttacking ? -2.2 + (this.attackFrame * 0.25) : 0.5;
+            }
+            
+            ctx.beginPath();
+            ctx.moveTo(0, -25);
+            ctx.lineTo(Math.cos(armAngle) * 50, Math.sin(armAngle) * 50);
+            ctx.stroke();
+
+            ctx.globalAlpha = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -25);
+            ctx.lineTo(Math.cos(0.7) * 45, Math.sin(0.7) * 45);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+
+            // Legs
+            const legMove = Math.sin(Date.now() / 150) * 5;
+            ctx.beginPath();
+            ctx.moveTo(0, 25);
+            ctx.lineTo(-22 + legMove, 70);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(0, 25);
+            ctx.lineTo(22 - legMove, 70);
+            ctx.stroke();
+
+            // Weapon
+            if (this.isAttacking || this.isPlayer) {
+                const w = weapons[this.isPlayer ? equipped : activeStageData.weapon];
+                const weaponLength = this.attackType === 'heavy' ? w.range * 1.2 : w.range;
+                
+                ctx.strokeStyle = w.color;
+                ctx.lineWidth = this.attackType === 'heavy' ? 8 : 6;
+                ctx.shadowColor = w.color;
+                ctx.shadowBlur = 15;
+                
+                if (w.dmg > 150) {
+                    ctx.shadowBlur = 30;
+                    ctx.lineWidth = this.attackType === 'heavy' ? 10 : 8;
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(armAngle) * 50, Math.sin(armAngle) * 50);
+                ctx.lineTo(
+                    Math.cos(armAngle) * (50 + weaponLength / 1.5),
+                    Math.sin(armAngle) * (50 + weaponLength / 1.5)
+                );
+                ctx.stroke();
+
+                if (this.isAttacking) {
+                    ctx.globalAlpha = 0.3;
+                    ctx.beginPath();
+                    ctx.arc(
+                        Math.cos(armAngle) * (50 + weaponLength / 1.5),
+                        Math.sin(armAngle) * (50 + weaponLength / 1.5),
+                        weaponLength / 3,
+                        0,
+                        Math.PI * 2
+                    );
+                    ctx.fillStyle = w.color;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    
+                    if (w.dmg > 200 && Math.random() < 0.3) {
+                        const px = Math.cos(armAngle) * (50 + weaponLength / 1.5) + this.x;
+                        const py = Math.sin(armAngle) * (50 + weaponLength / 1.5) + this.y;
+                        spawnParticles(px, py, w.color, 3);
+                    }
+                }
+            }
+
+            if (this.magic) {
+                ctx.strokeStyle = '#4de6ff';
+                ctx.lineWidth = 4;
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 80 + i * 15, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            }
+
+            if (this.blocking) {
+                ctx.fillStyle = 'rgba(77, 230, 255, 0.3)';
+                ctx.beginPath();
+                ctx.arc(this.dir * 30, 0, 40, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        update() {
+            if (this.stunned) {
+                this.stunned--;
+                return;
+            }
+
+            this.x += this.vx;
+            this.y += this.vy;
+
+            if (this.y < 440) {
+                this.vy += 0.9;
+            } else {
+                this.y = 440;
+                this.vy = 0;
+            }
+
+            if (this.isAttacking) {
+                const maxFrame = this.attackType === 'heavy' ? 18 : 12;
+                this.attackFrame++;
+                if (this.attackFrame > maxFrame) {
+                    this.isAttacking = false;
+                    this.attackType = 'normal';
+                    this.attackFrame = 0;
+                }
+            }
+
+            if (this.energy < 100) {
+                this.energy += 0.25;
+            }
+
+            if (Date.now() - this.lastHitTime > 2000) {
+                this.combo = 0;
+            }
+
+            if (this.x < 0) this.x = 0;
+            if (this.x > canvas.width - 50) this.x = canvas.width - 50;
+
+            this.vx *= 0.85;
+        }
+    }
+
+    let p = new Fighter(150, true);
+    let e = new Fighter(canvas.width - 200, false);
+    let projectiles = [];
+
+    // ========== AI ==========
+    function updateAI() {
+        if (e.stunned || tutorialMode) return;
+
+        const dist = Math.abs(p.x - e.x);
+        e.dir = p.x > e.x ? 1 : -1;
+
+        const difficulty = activeStageData.ai;
+
+        if (p.isAttacking && dist < 140 && Math.random() < 0.15 * difficulty) {
+            e.vx = -e.dir * 9;
+            if (e.y === 440 && Math.random() < 0.7) {
+                e.vy = -14;
+            }
+            return;
+        }
+
+        if (projectiles.length > 0 && Math.random() < 0.3 * difficulty) {
+            const nearProj = projectiles.find(pr => Math.abs(pr.x - e.x) < 150);
+            if (nearProj) {
+                e.blocking = true;
+                setTimeout(() => e.blocking = false, 300);
+            }
+        }
+
+        if (dist > 110) {
+            e.vx = e.dir * (5 + difficulty * 2);
+            
+            if (Math.random() < 0.05 * difficulty && e.y === 440) {
+                e.vy = -13;
+            }
+        } else {
+            e.vx = 0;
+
+            if (!e.isAttacking) {
+                const attackChance = 0.12 * difficulty;
+                if (Math.random() < attackChance) {
+                    e.attackType = Math.random() < 0.3 ? 'heavy' : 'normal';
+                    e.isAttacking = true;
+                    e.attackFrame = 0;
+                }
+            }
+
+            if (e.energy >= 100 && Math.random() < 0.08 * difficulty && dist < 200) {
+                e.magic = true;
+                e.energy = 0;
+                setTimeout(() => {
+                    e.magic = false;
+                    if (Math.abs(p.x - e.x) < 250 && !p.blocking) {
+                        dealDamage(p, 120, e.x, e.y);
+                    }
+                }, 600);
+            }
+        }
+    }
+
+    // ========== DAMAGE SYSTEM ==========
+    function dealDamage(target, amount, x, y) {
+        if (target.blocking) {
+            amount *= 0.3;
+            spawnParticles(x, y, '#4de6ff', 15);
+        }
+
+        target.hp -= amount;
+        target.hp = Math.max(0, target.hp);
+
+        canvas.style.transform = `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px)`;
+        setTimeout(() => canvas.style.transform = '', 50);
+
+        showDamageNumber(amount, x, y);
+        spawnParticles(x, y, '#ff4d4d', 20);
+
+        if (target === e) {
+            totalDamageDealt += Math.floor(amount);
+            p.combo++;
+            p.lastHitTime = Date.now();
+            
+            // Check combo achievement
+            if (p.combo >= 10) checkAchievement('combo_master');
+            
+            // Track damage challenge
+            if (!dailyChallenges[1].completed) {
+                dailyChallenges[1].progress += Math.floor(amount);
+                if (dailyChallenges[1].progress >= dailyChallenges[1].goal) {
+                    dailyChallenges[1].completed = true;
+                    coins += dailyChallenges[1].reward;
+                    showFloatingText('CHALLENGE COMPLETE! +' + dailyChallenges[1].reward + ' 💰', canvas.width / 2, 200, '#ffd700');
+                }
+                saveDailyChallenges();
+            }
+        }
+    }
+
+    function showDamageNumber(amount, x, y) {
+        const dmgEl = document.createElement('div');
+        dmgEl.className = 'damage-number';
+        dmgEl.textContent = Math.floor(amount);
+        dmgEl.style.left = x + 'px';
+        dmgEl.style.top = y + 'px';
+        dmgEl.style.color = amount > 50 ? '#ff4d4d' : '#fff';
+        document.getElementById('damage-container').appendChild(dmgEl);
+        setTimeout(() => dmgEl.remove(), 1000);
+    }
+
+    function showFloatingText(text, x, y, color) {
+        const el = document.createElement('div');
+        el.className = 'damage-number';
+        el.textContent = text;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.color = color;
+        el.style.fontSize = '1.5rem';
+        el.style.fontWeight = '900';
+        document.getElementById('damage-container').appendChild(el);
+        setTimeout(() => el.remove(), 2000);
+    }
+
+    function checkAchievement(id) {
+        const achievement = achievements.find(a => a.id === id);
+        if (achievement && !achievement.unlocked) {
+            achievement.unlocked = true;
+            coins += achievement.reward;
+            
+            const banner = document.createElement('div');
+            banner.className = 'victory-banner';
+            banner.style.fontSize = '3rem';
+            banner.innerHTML = `🏆 ACHIEVEMENT UNLOCKED!<br><span style="font-size: 1.5rem; color: var(--gold);">${achievement.name}</span><br><span style="font-size: 1.2rem; color: var(--secondary);">+${achievement.reward} 💰</span>`;
+            document.getElementById('game-wrapper').appendChild(banner);
+            setTimeout(() => banner.remove(), 3000);
+            
+            saveAchievements();
+        }
+    }
+
+    function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+            particles.push(new Particle(x, y, color));
+        }
+    }
+
+    // ========== PROJECTILE ==========
+    class Projectile {
+        constructor(x, y, dir, dmg) {
+            this.x = x;
+            this.y = y;
+            this.vx = dir * 18;
+            this.dmg = dmg;
+            this.size = 8;
+            this.trail = [];
+        }
+
+        update() {
+            this.trail.push({ x: this.x, y: this.y });
+            if (this.trail.length > 5) this.trail.shift();
+            this.x += this.vx;
+        }
+
+        draw() {
+            this.trail.forEach((pos, i) => {
+                ctx.globalAlpha = i / this.trail.length * 0.5;
+                ctx.fillStyle = '#4de6ff';
+                ctx.beginPath();
+                ctx.arc(pos.x, pos.y, this.size * (i / this.trail.length), 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#fff';
+            ctx.shadowColor = '#4de6ff';
+            ctx.shadowBlur = 20;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+    }
+
+    // ========== TUTORIAL SYSTEM ==========
+    function startTutorialFight() {
+        tutorialMode = true;
+        tutorialStep = 0;
+        tutorialHits = 0;
+        tutorialProjectiles = 0;
+        
+        showScreen('none');
+        isGaming = true;
+        document.getElementById('tutorial-overlay').classList.remove('hidden');
+        
+        activeStageData = {
+            name: "TRAINING BOT",
+            hp: 999999,
+            reward: 0,
+            weapon: "Fists",
+            ai: 0
+        };
+        
+        pRounds = 0;
+        eRounds = 0;
+        p = new Fighter(250, true);
+        e = new Fighter(850, false);
+        e.hp = 999999;
+        e.maxHp = 999999;
+        
+        document.getElementById("enemy-name").textContent = "TRAINING BOT";
+        
+        updateTutorialText();
+        requestAnimationFrame(loop);
+    }
+
+    function updateTutorialText() {
+        const steps = [
+            { text: "Press <span class='key-hint'>A</span> or <span class='key-hint'>D</span> to MOVE left and right", progress: "STEP 1/7" },
+            { text: "Great! Press <span class='key-hint'>W</span> to JUMP", progress: "STEP 2/7" },
+            { text: "Perfect! Press <span class='key-hint'>J</span> to perform a LIGHT ATTACK", progress: "STEP 3/7" },
+            { text: "Nice hit! Now press <span class='key-hint'>K</span> for a HEAVY ATTACK (costs 30 energy)", progress: "STEP 4/7" },
+            { text: "Powerful! Hit the dummy 5 times with any attack: " + tutorialHits + "/5", progress: "STEP 5/7" },
+            { text: "Excellent! Press <span class='key-hint'>L</span> to fire a PROJECTILE (costs 20 energy)", progress: "STEP 6/7" },
+            { text: "Amazing! Press <span class='key-hint'>I</span> for your ULTIMATE ABILITY (costs 100 energy)", progress: "STEP 7/7" },
+            { text: "🎓 TRAINING COMPLETE! +500 💰 coins earned!", progress: "FINISHED" }
+        ];
+        
+        if (tutorialStep < steps.length) {
+            document.getElementById('tutorial-text').innerHTML = steps[tutorialStep].text;
+            document.getElementById('tutorial-progress').textContent = steps[tutorialStep].progress;
+        }
+    }
+
+    function checkTutorialProgress() {
+        if (!tutorialMode) return;
+        
+        if (tutorialStep === 0 && (keys['KeyA'] || keys['KeyD'])) {
+            tutorialStep = 1;
+            updateTutorialText();
+        }
+        
+        if (tutorialStep === 1 && p.y < 400) {
+            tutorialStep = 2;
+            updateTutorialText();
+        }
+        
+        if (tutorialStep === 2 && p.isAttacking && p.attackType === 'normal') {
+            tutorialStep = 3;
+            updateTutorialText();
+        }
+        
+        if (tutorialStep === 3 && p.isAttacking && p.attackType === 'heavy') {
+            tutorialStep = 4;
+            tutorialHits = 0;
+            updateTutorialText();
+        }
+        
+        if (tutorialStep === 4 && tutorialHits >= 5) {
+            tutorialStep = 5;
+            updateTutorialText();
+        }
+        
+        if (tutorialStep === 5 && tutorialProjectiles > 0) {
+            tutorialStep = 6;
+            updateTutorialText();
+        }
+        
+        if (tutorialStep === 6 && p.magic) {
+            tutorialStep = 7;
+            updateTutorialText();
+            
+            coins += 500;
+            updateUI();
+            
+            setTimeout(() => {
+                tutorialMode = false;
+                isGaming = false;
+                document.getElementById('tutorial-overlay').classList.add('hidden');
+                
+                const banner = document.createElement('div');
+                banner.className = 'victory-banner';
+                banner.innerHTML = `🎓 TRAINING COMPLETE!<br><span style="font-size: 2rem; color: var(--gold);">+500 💰</span>`;
+                document.getElementById('game-wrapper').appendChild(banner);
+                
+                setTimeout(() => {
+                    banner.remove();
+                    showScreen('menu-main');
+                }, 2500);
+            }, 2000);
+        }
+    }
+
+    // ========== UI FUNCTIONS ==========
+        currentAct = actIdx;
+        document.querySelectorAll('.act-tab').forEach((t, i) => 
+            t.classList.toggle('active', i === actIdx)
+        );
+        renderMap();
+    }
+
+    function renderMap() {
+        const cont = document.getElementById('map-nodes');
+        document.getElementById('act-title').innerText = acts[currentAct].name;
+        cont.innerHTML = '';
+        
+        acts[currentAct].stages.forEach((s, i) => {
+            const globalIdx = (currentAct * 5) + i;
+            const unlocked = globalIdx <= unlockedStage;
+            const isCurrent = globalIdx === unlockedStage;
+            
+            const nodeHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; margin: 0 10px;">
+                    <div class="map-node ${unlocked ? 'unlocked' : ''} ${isCurrent ? 'current' : ''}" 
+                         ${unlocked ? `onclick="initFight(${currentAct}, ${i})"` : ''}>
+                        ${unlocked ? (globalIdx < unlockedStage ? '✓' : '⚔') : '🔒'}
+                    </div>
+                    <div style="font-size: 0.75rem; color: #aaa; margin-top: 8px; text-align: center; max-width: 100px;">${s.name}</div>
+                    <div style="font-size: 0.65rem; color: #666; margin-top: 4px;">💰 ${s.reward}</div>
+                </div>
+            `;
+            cont.innerHTML += nodeHTML;
+        });
+    }
+
+    function renderShop() {
+        const cont = document.getElementById('shop-items');
+        cont.innerHTML = '';
+
+        Object.entries(weapons).forEach(([name, data]) => {
+            if (name === 'Fists') return;
+
+            const owned = inventory.includes(name);
+            const isEquipped = equipped === name;
+
+            cont.innerHTML += `
+                <div class="item-card">
+                    <h3 style="color: ${data.color}; margin-bottom: 10px;">${name}</h3>
+                    <div class="item-stats">
+                        <div class="stat-badge">⚔️ ${data.dmg}</div>
+                        <div class="stat-badge">📏 ${data.range}</div>
+                        <div class="stat-badge">⚡ ${data.speed.toFixed(1)}x</div>
+                    </div>
+                    <button class="side-btn" style="width: 100%; margin-top: 15px; font-size: 0.85rem;" 
+                            onclick="buy('${name}')" ${isEquipped ? 'disabled' : ''}>
+                        ${owned ? (isEquipped ? '✓ EQUIPPED' : 'EQUIP') : '💰 BUY ' + data.price}
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    function buy(name) {
+        if (inventory.includes(name)) {
+            equipped = name;
+        } else if (coins >= weapons[name].price) {
+            coins -= weapons[name].price;
+            inventory.push(name);
+            equipped = name;
+        }
+        renderShop();
+        updateUI();
+    }
+
+    function updateUI() {
+        document.getElementById('coin-txt').innerText = coins;
+        document.getElementById('weap-txt').innerText = equipped;
+        document.getElementById('stages-cleared').innerText = stagesCleared;
+        document.getElementById('skill-points').innerText = skillPoints;
+        document.getElementById('reputation-txt').innerText = reputationLevel;
+    }
+
+    function renderChallenges() {
+        const cont = document.getElementById('challenge-list');
+        cont.innerHTML = '';
+
+        dailyChallenges.forEach((challenge, index) => {
+            const progressPercent = Math.min((challenge.progress / challenge.goal) * 100, 100);
+            const isComplete = challenge.completed;
+
+            cont.innerHTML += `
+                <div style="background: linear-gradient(135deg, #1a1a1a, #2a2a2a); padding: 20px; border-radius: 12px; border: 2px solid ${isComplete ? '#22c55e' : 'rgba(255, 215, 0, 0.3)'}; margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div>
+                            <div style="font-size: 1.2rem; font-weight: 700; color: ${isComplete ? '#22c55e' : '#fff'};">
+                                ${isComplete ? '✓ ' : ''}${challenge.desc}
+                            </div>
+                            <div style="color: var(--gold); font-size: 0.9rem; margin-top: 5px;">
+                                Reward: ${challenge.reward} 💰
+                            </div>
+                        </div>
+                        ${isComplete ? `<div style="font-size: 2rem;">✓</div>` : ''}
+                    </div>
+                    <div style="background: #0a0a0a; height: 20px; border-radius: 10px; overflow: hidden; position: relative;">
+                        <div style="background: linear-gradient(90deg, var(--gold), var(--primary)); height: 100%; width: ${progressPercent}%; transition: width 0.3s;"></div>
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.8rem; font-weight: 900; text-shadow: 2px 2px 4px #000;">
+                            ${challenge.progress} / ${challenge.goal}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function renderSkills() {
+        const cont = document.getElementById('skill-items');
+        document.getElementById('skill-points-display').innerText = skillPoints;
+        cont.innerHTML = '';
+
+        const skillsData = [
+            { key: 'damageBoost', name: 'Damage Boost', desc: '+10% damage per level', max: 5, icon: '⚔️', color: '#ff4d4d' },
+            { key: 'energyRegen', name: 'Energy Regen', desc: '+20% energy regen per level', max: 5, icon: '⚡', color: '#4de6ff' },
+            { key: 'criticalHit', name: 'Critical Strike', desc: '+15% crit chance per level', max: 3, icon: '💥', color: '#ffd700' },
+            { key: 'lifesteal', name: 'Lifesteal', desc: '+5% lifesteal per level', max: 3, icon: '❤️', color: '#22c55e' },
+            { key: 'counterAttack', name: 'Counter Attack', desc: '+10% counter chance per level', max: 3, icon: '🛡️', color: '#a855f7' },
+            { key: 'multiStrike', name: 'Multi-Strike', desc: 'Hit 2x/3x times', max: 2, icon: '⚡⚡', color: '#ff8c00' },
+            { key: 'timeSlowMo', name: 'Slow Motion', desc: 'Slow time on perfect dodge', max: 1, icon: '⏱️', color: '#00ffff' },
+            { key: 'berserkMode', name: 'Berserk', desc: '+50% damage at low HP', max: 1, icon: '💢', color: '#dc143c' }
+        ];
+
+        skillsData.forEach(skillInfo => {
+            const currentLevel = skills[skillInfo.key];
+            const isMaxed = currentLevel >= skillInfo.max;
+            const canUpgrade = skillPoints > 0 && !isMaxed;
+
+            cont.innerHTML += `
+                <div class="item-card" style="border-color: ${isMaxed ? '#22c55e' : 'rgba(255, 255, 255, 0.1)'};">
+                    <div style="font-size: 2.5rem; margin-bottom: 10px;">${skillInfo.icon}</div>
+                    <h3 style="color: ${skillInfo.color}; margin-bottom: 10px;">${skillInfo.name}</h3>
+                    <p style="font-size: 0.85rem; color: #aaa; margin-bottom: 15px;">${skillInfo.desc}</p>
+                    <div style="margin-bottom: 15px;">
+                        <div style="color: var(--gold); font-weight: 900; margin-bottom: 5px;">
+                            Level ${currentLevel} / ${skillInfo.max}
+                        </div>
+                        <div style="background: #0a0a0a; height: 8px; border-radius: 4px; overflow: hidden;">
+                            <div style="background: linear-gradient(90deg, ${skillInfo.color}, #fff); height: 100%; width: ${(currentLevel / skillInfo.max) * 100}%; transition: width 0.3s;"></div>
+                        </div>
+                    </div>
+                    <button class="side-btn" style="width: 100%; font-size: 0.85rem;" 
+                            onclick="upgradeSkill('${skillInfo.key}')" 
+                            ${!canUpgrade ? 'disabled' : ''}>
+                        ${isMaxed ? '✓ MAXED' : '⬆️ UPGRADE'}
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    function upgradeSkill(skillKey) {
+        const skillsInfo = {
+            damageBoost: { max: 5 },
+            energyRegen: { max: 5 },
+            criticalHit: { max: 3 },
+            lifesteal: { max: 3 },
+            counterAttack: { max: 3 },
+            multiStrike: { max: 2 },
+            timeSlowMo: { max: 1 },
+            berserkMode: { max: 1 }
+        };
+
+        if (skillPoints > 0 && skills[skillKey] < skillsInfo[skillKey].max) {
+            skills[skillKey]++;
+            skillPoints--;
+            
+            // Track skills quest
+            checkQuest('skills');
+            
+            saveSkills();
+            renderSkills();
+            updateUI();
+            
+            showFloatingText('SKILL UPGRADED!', canvas.width / 2, 200, '#a855f7');
+        }
+    }
+
+    function renderAchievements() {
+        const cont = document.getElementById('achievement-list');
+        cont.innerHTML = '';
+
+        achievements.forEach(achievement => {
+            const isUnlocked = achievement.unlocked;
+
+            cont.innerHTML += `
+                <div style="background: linear-gradient(135deg, #1a1a1a, #2a2a2a); padding: 20px; border-radius: 12px; border: 2px solid ${isUnlocked ? '#ffd700' : '#333'}; margin-bottom: 15px; opacity: ${isUnlocked ? '1' : '0.6'};">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+                                <div style="font-size: 2.5rem;">${isUnlocked ? '🏆' : '🔒'}</div>
+                                <div>
+                                    <div style="font-size: 1.3rem; font-weight: 900; color: ${isUnlocked ? '#ffd700' : '#999'};">
+                                        ${achievement.name}
+                                    </div>
+                                    <div style="font-size: 0.9rem; color: #aaa; margin-top: 5px;">
+                                        ${achievement.desc}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="color: var(--gold); font-size: 0.95rem;">
+                                Reward: ${achievement.reward} 💰
+                            </div>
+                        </div>
+                        ${isUnlocked ? `
+                            <div style="font-size: 3rem; color: #22c55e;">✓</div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function renderQuests() {
+        const cont = document.getElementById('quest-list');
+        cont.innerHTML = '';
+
+        quests.forEach(quest => {
+            const progressPercent = Math.min((quest.progress / quest.goal) * 100, 100);
+            const isComplete = quest.completed;
+
+            cont.innerHTML += `
+                <div style="background: linear-gradient(135deg, #1a1a1a, #2a2a2a); padding: 20px; border-radius: 12px; border: 2px solid ${isComplete ? '#22c55e' : 'rgba(168, 85, 247, 0.5)'}; margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div style="flex: 1;">
+                            <div style="font-size: 1.4rem; font-weight: 900; color: ${isComplete ? '#22c55e' : 'var(--purple)'};">
+                                ${isComplete ? '✓ ' : '📜 '}${quest.name}
+                            </div>
+                            <div style="font-size: 0.9rem; color: #aaa; margin-top: 5px;">
+                                ${quest.desc}
+                            </div>
+                            <div style="color: var(--gold); font-size: 1rem; margin-top: 8px;">
+                                Reward: ${quest.reward} 💰 + 1 Skill Point
+                            </div>
+                        </div>
+                        ${isComplete ? `<div style="font-size: 2.5rem; color: #22c55e;">✓</div>` : ''}
+                    </div>
+                    <div style="background: #0a0a0a; height: 20px; border-radius: 10px; overflow: hidden; position: relative;">
+                        <div style="background: linear-gradient(90deg, var(--purple), var(--secondary)); height: 100%; width: ${progressPercent}%; transition: width 0.3s;"></div>
+                        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 0.8rem; font-weight: 900; text-shadow: 2px 2px 4px #000;">
+                            ${quest.progress} / ${quest.goal}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function checkQuest(type, amount = 1) {
+        quests.forEach(quest => {
+            if (!quest.completed && quest.active && quest.type === type) {
+                quest.progress += amount;
+                if (quest.progress >= quest.goal) {
+                    quest.completed = true;
+                    coins += quest.reward;
+                    skillPoints++;
+                    
+                    const banner = document.createElement('div');
+                    banner.className = 'victory-banner';
+                    banner.style.fontSize = '3rem';
+                    banner.innerHTML = `📜 QUEST COMPLETE!<br><span style="font-size: 1.5rem; color: var(--purple);">${quest.name}</span><br><span style="font-size: 1.2rem; color: var(--gold);">+${quest.reward} 💰 + 1 SP</span>`;
+                    document.getElementById('game-wrapper').appendChild(banner);
+                    setTimeout(() => banner.remove(), 3000);
+                }
+                saveQuests();
+            }
+        });
+    }
+
+    // ========== COMBAT SYSTEM ==========
+    function initFight(act, stage) {
+        activeStageData = acts[act].stages[stage];
+        pRounds = 0;
+        eRounds = 0;
+        ultimateCount = 0;
+        fightStartTime = Date.now();
+        resetRound();
+        showScreen('none');
+        document.getElementById('enemy-name').innerText = activeStageData.name.toUpperCase();
+        requestAnimationFrame(loop);
+    }
+
+    function resetRound() {
+        p.hp = 100;
+        p.maxHp = 100;
+        e.hp = activeStageData.hp;
+        e.maxHp = activeStageData.hp;
+        p.x = 150;
+        e.x = canvas.width - 200;
+        p.energy = 0;
+        e.energy = 0;
+        p.combo = 0;
+        projectiles = [];
+        particles = [];
+    }
+
+    // ========== INPUT HANDLING ==========
+    const keys = {};
+    window.onkeydown = ev => {
+        keys[ev.code] = true;
+        if (!isGaming) return;
+
+        if (ev.code === 'KeyJ' && !p.isAttacking && !p.stunned) {
+            p.isAttacking = true;
+            p.attackType = 'normal';
+            p.attackFrame = 0;
+        }
+
+        if (ev.code === 'KeyK' && !p.isAttacking && !p.stunned && p.energy >= 30) {
+            p.isAttacking = true;
+            p.attackType = 'heavy';
+            p.attackFrame = 0;
+            p.energy -= 30;
+        }
+
+        if (ev.code === 'KeyL' && p.energy >= 20) {
+            p.energy -= 20;
+            const w = weapons[equipped];
+            projectiles.push(new Projectile(
+                p.x + p.dir * 40,
+                p.y + 50,
+                p.dir,
+                w.dmg * 0.6
+            ));
+            
+            if (tutorialMode && tutorialStep === 5) {
+                tutorialProjectiles++;
+            }
+        }
+
+        if (ev.code === 'KeyI' && p.energy >= 100 && !p.magic) {
+            p.magic = true;
+            p.energy = 0;
+            ultimateCount++;
+            
+            // Check ultimate achievement
+            if (ultimateCount >= 5) checkAchievement('ultimate_spammer');
+            
+            setTimeout(() => {
+                p.magic = false;
+                if (Math.abs(p.x - e.x) < 250) {
+                    dealDamage(e, 150, e.x, e.y);
+                }
+            }, 600);
+        }
+
+        if (ev.code === 'KeyS') {
+            p.blocking = true;
+        }
+    };
+
+    window.onkeyup = ev => {
+        keys[ev.code] = false;
+        if (ev.code === 'KeyS') {
+            p.blocking = false;
+        }
+    };
+
+    // ========== MAIN GAME LOOP ==========
+    function loop() {
+        if (!isGaming) return;
+
+        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, '#0a0a0a');
+        gradient.addColorStop(1, '#1a1a1a');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#050505';
+        ctx.fillRect(0, 560, canvas.width, 40);
+        ctx.strokeStyle = 'rgba(255, 77, 77, 0.3)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 560);
+        ctx.lineTo(canvas.width, 560);
+        ctx.stroke();
+
+        p.vx = 0;
+        if (keys['KeyA']) {
+            p.vx = -8;
+            p.dir = -1;
+        }
+        if (keys['KeyD']) {
+            p.vx = 8;
+            p.dir = 1;
+        }
+        if (keys['KeyW'] && p.y === 440) {
+            p.vy = -17;
+        }
+
+        updateAI();
+
+        p.update();
+        e.update();
+
+        particles = particles.filter(part => {
+            part.update();
+            part.draw();
+            return part.life > 0;
+        });
+
+        projectiles = projectiles.filter((proj) => {
+            proj.update();
+            proj.draw();
+
+            if (Math.abs(proj.x - e.x) < 50 && Math.abs(proj.y - (e.y + 50)) < 60) {
+                dealDamage(e, proj.dmg, e.x, e.y);
+                return false;
+            }
+
+            return proj.x > 0 && proj.x < canvas.width;
+        });
+
+        p.draw();
+        e.draw();
+
+        if (tutorialMode) {
+            checkTutorialProgress();
+        }
+
+        if (p.isAttacking && p.attackFrame === 6) {
+            const w = weapons[equipped];
+            const range = p.attackType === 'heavy' ? w.range * 1.2 : w.range;
+            const damage = p.attackType === 'heavy' ? w.heavy : w.dmg * weapons[equipped].speed;
+            
+            if (Math.abs(p.x - e.x) < range) {
+                dealDamage(e, damage, e.x, e.y - 30);
+                
+                // Track heavy attack challenge
+                if (p.attackType === 'heavy' && !dailyChallenges[2].completed) {
+                    dailyChallenges[2].progress++;
+                    if (dailyChallenges[2].progress >= dailyChallenges[2].goal) {
+                        dailyChallenges[2].completed = true;
+                        coins += dailyChallenges[2].reward;
+                        showFloatingText('CHALLENGE COMPLETE! +' + dailyChallenges[2].reward + ' 💰', canvas.width / 2, 200, '#ffd700');
+                    }
+                    saveDailyChallenges();
+                }
+                
+                if (tutorialMode && tutorialStep === 4) {
+                    tutorialHits++;
+                    updateTutorialText();
+                }
+            }
+        }
+
+        if (e.isAttacking && e.attackFrame === 6) {
+            const ew = weapons[activeStageData.weapon];
+            const range = e.attackType === 'heavy' ? ew.range * 1.2 : ew.range;
+            const damage = e.attackType === 'heavy' ? ew.heavy * 0.7 : ew.dmg * 0.8;
+            
+            if (Math.abs(p.x - e.x) < range && !p.blocking) {
+                dealDamage(p, damage, p.x, p.y - 30);
+            }
+        }
+
+        const pHpPercent = (p.hp / p.maxHp * 100);
+        const eHpPercent = (e.hp / e.maxHp * 100);
+        
+        document.getElementById('p-hp').style.width = pHpPercent + '%';
+        document.getElementById('e-hp').style.width = eHpPercent + '%';
+        document.getElementById('p-hp-text').innerText = Math.max(0, Math.floor(p.hp));
+        document.getElementById('e-hp-text').innerText = Math.max(0, Math.floor(e.hp));
+        document.getElementById('e-hp-max').innerText = e.maxHp;
+        document.getElementById('p-nrg').style.width = p.energy + '%';
+        document.getElementById('p-rounds').innerText = pRounds;
+        document.getElementById('e-rounds').innerText = eRounds;
+        document.getElementById('p-combo').innerText = p.combo;
+
+        if (p.hp <= 0 || e.hp <= 0) {
+            if (tutorialMode) {
+                requestAnimationFrame(loop);
+                return;
+            }
+            
+            if (p.hp <= 0) {
+                eRounds++;
+            } else {
+                pRounds++;
+            }
+
+            if (pRounds >= 2 || eRounds >= 2) {
+                if (pRounds >= 2) {
+                    coins += activeStageData.reward;
+                    stagesCleared++;
+                    skillPoints++; // Earn 1 skill point per stage
+                    consecutiveWins++;
+                    
+                    const curGlobalIdx = (currentAct * 5) + acts[currentAct].stages.indexOf(activeStageData);
+                    if (unlockedStage === curGlobalIdx) {
+                        unlockedStage++;
+                    }
+
+                    // Reputation gains based on act (10 per stage + 50 per act completion)
+                    const repGain = 10 + (currentAct * 5); // Act I: 10, Act II: 15, etc.
+                    reputation += repGain;
+                    
+                    // Bonus reputation for act completion
+                    const isActComplete = (curGlobalIdx + 1) % 5 === 0 && unlockedStage === curGlobalIdx + 1;
+                    if (isActComplete) {
+                        reputation += 50 + (currentAct * 25); // Bonus increases per act
+                    }
+                    
+                    updateReputation();
+                    saveGameProgress(); // Save all progress
+
+                    // Track quests
+                    checkQuest('stages', 1);
+                    checkQuest('wins', 1);
+                    
+                    // Update weapon quest progress to current inventory count
+                    const weaponQuest = quests.find(q => q.type === 'weapons');
+                    if (weaponQuest && !weaponQuest.completed) {
+                        weaponQuest.progress = inventory.length;
+                        if (weaponQuest.progress >= weaponQuest.goal) {
+                            weaponQuest.completed = true;
+                            coins += weaponQuest.reward;
+                            skillPoints++;
+                            showFloatingText(`QUEST COMPLETE! +${weaponQuest.reward} 💰`, canvas.width / 2, 200, '#a855f7');
+                        }
+                        saveQuests();
+                    }
+                    
+                    // Update damage quest progress to total damage
+                    const damageQuest = quests.find(q => q.type === 'damage');
+                    if (damageQuest && !damageQuest.completed) {
+                        damageQuest.progress = totalDamageDealt;
+                        if (damageQuest.progress >= damageQuest.goal) {
+                            damageQuest.completed = true;
+                            coins += damageQuest.reward;
+                            skillPoints++;
+                            showFloatingText(`QUEST COMPLETE! +${damageQuest.reward} 💰`, canvas.width / 2, 200, '#a855f7');
+                        }
+                        saveQuests();
+                    }
+
+                    // Check achievements
+                    if (stagesCleared === 1) checkAchievement('first_blood');
+                    if (inventory.length >= 5) checkAchievement('weapon_collector');
+                    if (curGlobalIdx === 14) checkAchievement('titan_slayer');
+                    if (consecutiveWins >= 5) checkAchievement('untouchable');
+                    
+                    if (p.hp >= p.maxHp) checkAchievement('perfect_round');
+                    
+                    const fightDuration = (Date.now() - fightStartTime) / 1000;
+                    if (fightDuration < 30) checkAchievement('speedrunner');
+
+                    // Track daily challenges
+                    if (!dailyChallenges[0].completed) {
+                        dailyChallenges[0].progress++;
+                        if (dailyChallenges[0].progress >= dailyChallenges[0].goal) {
+                            dailyChallenges[0].completed = true;
+                            coins += dailyChallenges[0].reward;
+                            showFloatingText('CHALLENGE COMPLETE! +' + dailyChallenges[0].reward + ' 💰', canvas.width / 2, 200, '#ffd700');
+                        }
+                        saveDailyChallenges();
+                    }
+
+                    const isActComplete = (curGlobalIdx + 1) % 5 === 0 && unlockedStage === curGlobalIdx + 1;
+                    if (isActComplete) {
+                        reputation += 50 + (currentAct * 25); // Bonus increases per act
+                    }
+                    
+                    updateReputation();
+
+                    // Track quests
+                    banner.className = 'victory-banner';
+                    
+                    if (isActComplete) {
+                        const actNum = Math.floor(curGlobalIdx / 5) + 1;
+                        banner.innerHTML = `ACT ${actNum} COMPLETE!<br><span style="font-size: 2rem; color: ${weapons[equipped].color};">+${activeStageData.reward} 💰</span><br><span style="font-size: 1.5rem; color: var(--gold);">⭐ NEW ACT UNLOCKED! ⭐</span>`;
+                    } else {
+                        banner.innerHTML = `VICTORY!<br><span style="font-size: 2rem; color: ${weapons[equipped].color};">+${activeStageData.reward} 💰</span>`;
+                    }
+                    
+                    document.getElementById('game-wrapper').appendChild(banner);
+                    
+                    setTimeout(() => {
+                        banner.remove();
+                        showScreen('menu-map');
+                    }, isActComplete ? 3500 : 2500);
+                } else {
+                    // Defeat
+                    consecutiveWins = 0;
+                    setTimeout(() => {
+                        showScreen('menu-map');
+                    }, 1500);
+                }
+            } else {
+                setTimeout(() => {
+                    resetRound();
+                    requestAnimationFrame(loop);
+                }, 1500);
+            }
+        } else {
+            requestAnimationFrame(loop);
+        }
+    }
+
+    showScreen('menu-main');
+    updateUI();
+
+    // ========== DAILY CHALLENGE SYSTEM ==========
+    function checkDailyChallengeReset() {
+        const today = new Date().toDateString();
+        const lastReset = localStorage.getItem('lastChallengeReset');
+        
+        if (lastReset !== today) {
+            // Reset challenges with fresh goals
+            dailyChallenges = [
+                { desc: 'Win 2 battles today', progress: 0, goal: 2, reward: 400, completed: false },
+                { desc: 'Deal 3000 damage today', progress: 0, goal: 3000, reward: 300, completed: false },
+                { desc: 'Land 15 heavy attacks today', progress: 0, goal: 15, reward: 350, completed: false }
+            ];
+            localStorage.setItem('lastChallengeReset', today);
+            saveDailyChallenges();
+        } else {
+            loadDailyChallenges();
+        }
+    }
+
+    function saveDailyChallenges() {
+        localStorage.setItem('dailyChallenges', JSON.stringify(dailyChallenges));
+    }
+
+    function loadDailyChallenges() {
+        const saved = localStorage.getItem('dailyChallenges');
+        if (saved) {
+            dailyChallenges = JSON.parse(saved);
+        }
+    }
+
+    // Auto-save challenges on progress
+    function updateChallengeProgress() {
+        saveDailyChallenges();
+    }
+
+    // Initialize daily challenges
+    checkDailyChallengeReset();
+
+    // ========== SKILLS & ACHIEVEMENTS PERSISTENCE ==========
+    function saveSkills() {
+        localStorage.setItem('skills', JSON.stringify(skills));
+        localStorage.setItem('skillPoints', skillPoints);
+    }
+
+    function loadSkills() {
+        const savedSkills = localStorage.getItem('skills');
+        const savedPoints = localStorage.getItem('skillPoints');
+        
+        if (savedSkills) {
+            skills = JSON.parse(savedSkills);
+        }
+        if (savedPoints) {
+            skillPoints = parseInt(savedPoints);
+        }
+    }
+
+    function saveAchievements() {
+        localStorage.setItem('achievements', JSON.stringify(achievements));
+    }
+
+    function loadAchievements() {
+        const saved = localStorage.getItem('achievements');
+        if (saved) {
+            const savedAchievements = JSON.parse(saved);
+            // Merge with default achievements to preserve any new ones
+            savedAchievements.forEach(saved => {
+                const achievement = achievements.find(a => a.id === saved.id);
+                if (achievement) {
+                    achievement.unlocked = saved.unlocked;
+                }
+            });
+        }
+    }
+
+    function saveGameProgress() {
+        localStorage.setItem('coins', coins);
+        localStorage.setItem('unlockedStage', unlockedStage);
+        localStorage.setItem('stagesCleared', stagesCleared);
+        localStorage.setItem('inventory', JSON.stringify(inventory));
+        localStorage.setItem('equipped', equipped);
+        localStorage.setItem('reputation', reputation);
+        localStorage.setItem('totalDamageDealt', totalDamageDealt);
+        saveSkills();
+        saveAchievements();
+        saveQuests();
+    }
+
+    function saveQuests() {
+        localStorage.setItem('quests', JSON.stringify(quests));
+    }
+
+    function loadQuests() {
+        const saved = localStorage.getItem('quests');
+        if (saved) {
+            const savedQuests = JSON.parse(saved);
+            savedQuests.forEach(saved => {
+                const quest = quests.find(q => q.id === saved.id);
+                if (quest) {
+                    quest.progress = saved.progress;
+                    quest.completed = saved.completed;
+                }
+            });
+        }
+    }
+
+    function loadGameProgress() {
+        const savedCoins = localStorage.getItem('coins');
+        const savedUnlocked = localStorage.getItem('unlockedStage');
+        const savedStages = localStorage.getItem('stagesCleared');
+        const savedInventory = localStorage.getItem('inventory');
+        const savedEquipped = localStorage.getItem('equipped');
+        const savedReputation = localStorage.getItem('reputation');
+        const savedDamage = localStorage.getItem('totalDamageDealt');
+
+        if (savedCoins) coins = parseInt(savedCoins);
+        if (savedUnlocked) unlockedStage = parseInt(savedUnlocked);
+        if (savedStages) stagesCleared = parseInt(savedStages);
+        if (savedInventory) inventory = JSON.parse(savedInventory);
+        if (savedEquipped) equipped = savedEquipped;
+        if (savedReputation) reputation = parseInt(savedReputation);
+        if (savedDamage) totalDamageDealt = parseInt(savedDamage);
+        
+        loadSkills();
+        loadAchievements();
+        loadQuests();
+        updateReputation();
+        updateUI();
+    }
+
+    function updateReputation() {
+        if (reputation < 100) reputationLevel = 'Novice';
+        else if (reputation < 500) reputationLevel = 'Warrior';
+        else if (reputation < 1500) reputationLevel = 'Champion';
+        else if (reputation < 5000) reputationLevel = 'Legend';
+        else reputationLevel = 'Immortal';
+    }
+
+    // Load saved progress on startup
+    loadGameProgress();
+
+    // Assign functions to window for onclick handlers
+    window.changeAct = changeAct;
+    window.initFight = initFight;
+    window.buy = buy;
+    window.upgradeSkill = upgradeSkill;
+    window.startTutorialFight = startTutorialFight;
+
+    // Auto-save every 10 seconds during gameplay
+    setInterval(() => {
+        if (isGaming) {
+            saveGameProgress();
+        }
+    }, 10000);
+
+    // Initialize game
+    console.log('Shadow Fight Ultimate - All systems loaded!');
+    console.log(`Skills: ${Object.keys(skills).length}, Achievements: ${achievements.length}, Quests: ${quests.length}`);
+    console.log(`Reputation: ${reputation} (${reputationLevel}), Skill Points: ${skillPoints}`);
+</script>
+</body>
+</html>
